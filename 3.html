@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Поиск фильмов</title>
+
+    <style>
+        #movie {
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+        }
+
+        img {
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Поиск фильма</h2>
+
+<input type="text" id="title" placeholder="Например: Avatar">
+
+<button onclick="searchMovie()">
+    Найти
+</button>
+
+<div id="movie"></div>
+<div id = "output" style="border: 1px solid black; display: none;"></div>
+<script>
+document.querySelector("input").addEventListener("keydown", function(e){
+    if(e.key == "Enter")
+{
+    searchMovie()
+}
+})
+async function searchMovie() {
+    document.querySelector("#movie").innerHTML = "Поиск данных..."
+    const title =
+        document.getElementById("title").value;
+
+    const response = await fetch(
+        `https://www.omdbapi.com/?t=${title}&apikey=e0d9d715`
+    );
+    if(response.status >=400 && response.status <500)
+{
+    document.getElementById("movie").innerHTML = "client error"
+    return
+}
+else if(response.status >=500 && response.status <600){
+document.getElementById("movie").innerHTML = "server error"
+    return
+}
+
+const movie = await response.json();
+    console.log(movie)
+    if(movie.Response == "True")
+{
+    document.getElementById("movie").innerHTML = `
+        <img src="${movie.Poster}">
+        <div>
+            <h3>${movie.Title}</h3>
+            
+            <p><b>Жанр:</b> ${movie.Genre}</p>
+            <p id = "rating"><b>IMDb:</b> ${movie.imdbRating}</p>
+            <p><b>Режисер:</b> ${movie.Director}</p>
+            <p>${movie.Plot}</p>
+            <p><b>актеры:</b> ${movie.Actors}</p>
+        </div>
+    `;
+    document.querySelector("#output").style.display = "block"
+    document.querySelector("#output").innerHTML = `
+    <p><b>Год:</b> ${movie.Year}</p>
+    <p><b>страна:</b> ${movie.Country}</p>
+    <p><b>продолжительность:</b> ${movie.Runtime}</p>
+    `
+    if(movie.imdbRating>8)
+    {
+        document.querySelector("#rating").style.color = "green"
+    }
+    else if(movie.imdbRating<6){
+        document.querySelector("#rating").style.color = "red"
+    }
+    else{
+        document.querySelector("#rating").style.color = "orange"
+    }
+}
+else{
+    document.getElementById("movie").innerHTML = "фильм не найдено"
+}
+    
+}
+
+</script>
+
+</body>
+</html>
+
+
+<!-- 
+Практическая работа. Использование внешнего API для поиска фильмов
+Задание:
+
+Создайте веб-страницу, которая позволяет пользователю искать информацию о фильмах с использованием стороннего API.
+
+Требования
+Создать текстовое поле для ввода названия фильма.
+Создать кнопку «Поиск».
+При нажатии на кнопку отправить запрос к API:
+
+
+https://www.omdbapi.com/?apikey=ВАШ_КЛЮЧ&t=НазваниеФильма
+Получить данные в формате JSON.
+Вывести на страницу:
+постер фильма;
+название;
+год выпуска;
+жанр;
+режиссера;
+рейтинг IMDb;
+краткое описание.
+Если фильм не найден, вывести сообщение: Фильм не найден
+
+
+Обработать возможные ошибки загрузки данных.
+
+
+Вывести список актеров фильма.
+
+Добавить возможность поиска по нажатию клавиши Enter.
+
+Изменить цвет рейтинга:
+  выше 8.0 - зеленый;
+ от 6.0 до 8.0 - оранжевый;
+ 
+ниже 6.0 - красный.
+Вывести год, страну производства и продолжительность фильма в отдельном блоке.
+Добавить индикатор загрузки «Поиск данных...».
+
+
+
+
+-->
